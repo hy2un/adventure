@@ -45,6 +45,12 @@ CHARACTER_PATH = ROOT / "reader_character.png"
 ZONES = ["한줄평", "독후감", "책갈피"]
 EMOJIS = ["💬", "📝", "🔖"]
 
+ACTIVITY_DESCRIPTIONS = [
+    "별점과 짧은 감상을 남겨 보세요.",
+    "책을 읽고 생각과 배움을 기록해 보세요.",
+    "기억하고 싶은 문장으로 책갈피를 만들어 보세요.",
+]
+
 PALETTES = {
     "크림": ("#FFF4E4", "#91644C", "#49372C"),
     "민트": ("#E2F4EC", "#3D8577", "#29473E"),
@@ -504,157 +510,344 @@ def save_bookmark_design(
     return True
 
 
-# 캐릭터 및 책장 이미지
+# 활동별 일러스트 생성
 @st.cache_data(show_spinner=False)
-def shelf_image(index, character_here, zone_selected):
-    w, h = 440, 370
+def activity_image(index, character_here, zone_selected):
+    w, h = 440, 320
+
+    backgrounds = [
+        "#FFF1E4",
+        "#E4F2EB",
+        "#F1E9F8",
+    ]
 
     base = Image.new(
-        "RGBA", (w, h),
-        ["#FFF1E4", "#E4F2EB", "#F1E9F8"][index],
+        "RGBA",
+        (w, h),
+        backgrounds[index],
     )
 
     d = ImageDraw.Draw(base)
 
-    trim = ["#A17658", "#5F9387", "#8B74AA"][index]
-    inner = ["#F7E0C4", "#CFEADF", "#E5D9F4"][index]
+    # 별 모양 생성
+    def star(cx, cy, radius, color):
+        points = []
 
-    d.rectangle((0, 294, w, h), fill="#DCC6AB")
+        for n in range(10):
+            angle = math.radians(n * 36 - 90)
 
+            r = (
+                radius
+                if n % 2 == 0
+                else radius * 0.45
+            )
+
+            points.append((
+                cx + r * math.cos(angle),
+                cy + r * math.sin(angle),
+            ))
+
+        d.polygon(points, fill=color)
+
+    # 한줄평: 별점과 말풍선
     if index == 0:
         d.rounded_rectangle(
-            (30, 30, 410, 294),
-            radius=17,
-            fill=trim,
+            (111, 43, 335, 290),
+            radius=21,
+            fill="#E8C9AE",
         )
 
         d.rounded_rectangle(
-            (49, 51, 391, 283),
-            radius=7,
-            fill=inner,
+            (103, 34, 327, 280),
+            radius=21,
+            fill="#C4936E",
         )
 
+        d.rounded_rectangle(
+            (115, 46, 315, 268),
+            radius=12,
+            fill="#FFFCF7",
+        )
+
+        # 별점
+        for n in range(5):
+            star(
+                139 + n * 37,
+                91,
+                15,
+                "#E6AE40" if n < 4 else "#E4DBD2",
+            )
+
+        # 감상 말풍선
+        d.rounded_rectangle(
+            (137, 128, 294, 209),
+            radius=15,
+            fill="#F4DFC9",
+            outline="#C18D65",
+            width=3,
+        )
+
+        d.polygon(
+            [
+                (154, 206),
+                (154, 231),
+                (180, 207),
+            ],
+            fill="#F4DFC9",
+        )
+
+        d.line(
+            (154, 207, 154, 231, 180, 207),
+            fill="#C18D65",
+            width=3,
+        )
+
+        for y, end in [
+            (151, 277),
+            (173, 260),
+            (192, 240),
+        ]:
+            d.rounded_rectangle(
+                (151, y, end, y + 5),
+                radius=2,
+                fill="#B48E72",
+            )
+
+        d.rounded_rectangle(
+            (147, 245, 282, 250),
+            radius=2,
+            fill="#DAC9B7",
+        )
+
+    # 독후감: 노트와 연필
     elif index == 1:
         d.rounded_rectangle(
-            (26, 26, 414, 294),
-            radius=72,
-            fill=trim,
+            (122, 34, 325, 290),
+            radius=13,
+            fill="#B6D5C6",
         )
 
         d.rounded_rectangle(
-            (46, 47, 394, 283),
-            radius=52,
-            fill=inner,
-        )
-
-    else:
-        d.polygon(
-            [(32, 72), (110, 18), (330, 18), (408, 72)],
-            fill="#B29ACA",
+            (112, 25, 315, 281),
+            radius=13,
+            fill="#659788",
         )
 
         d.rounded_rectangle(
-            (32, 66, 408, 294),
+            (132, 35, 305, 270),
             radius=7,
-            fill=trim,
+            fill="#FCFFF9",
         )
 
-        d.rectangle(
-            (51, 82, 389, 282),
-            fill=inner,
-        )
-
-    book_colors = [
-        "#DFA58C",
-        "#7EB5CB",
-        "#D6BE73",
-        "#B49CD1",
-        "#7EB8A1",
-    ]
-
-    for row, y in enumerate((116, 189, 259)):
-        for j in range(12):
-            x = 56 + j * 27
-            top = y - 30 - (j * 4 + row * 5) % 15
+        # 노트의 링
+        for y in range(59, 250, 38):
+            d.ellipse(
+                (111, y - 7, 125, y + 7),
+                fill="#395F55",
+            )
 
             d.rounded_rectangle(
-                (x, top, x + 19, y),
-                radius=2,
-                fill=book_colors[
-                    (row + j + index) % len(book_colors)
-                ],
+                (103, y - 4, 136, y + 4),
+                radius=3,
+                fill="#B4C8BD",
             )
 
-            d.line(
-                (x + 5, top + 5, x + 5, top + 13),
-                fill="#FFF4E9",
-                width=2,
-            )
-
-        d.rectangle(
-            (49, y, 391, y + 11),
-            fill=trim,
+        # 제목과 본문
+        d.rounded_rectangle(
+            (154, 64, 259, 74),
+            radius=4,
+            fill="#659F88",
         )
 
+        for y in [
+            98, 117, 136, 155,
+            180, 199, 218, 237,
+        ]:
+            d.rounded_rectangle(
+                (154, y, 283, y + 4),
+                radius=2,
+                fill="#C4D8CB",
+            )
+
+        # 연필 이미지
+        pencil = Image.new(
+            "RGBA",
+            (32, 182),
+            (0, 0, 0, 0),
+        )
+
+        p = ImageDraw.Draw(pencil)
+
+        p.rounded_rectangle(
+            (4, 0, 27, 149),
+            radius=5,
+            fill="#D9AB62",
+        )
+
+        p.rectangle(
+            (4, 20, 27, 27),
+            fill="#B8B9B2",
+        )
+
+        p.rounded_rectangle(
+            (4, 0, 27, 20),
+            radius=5,
+            fill="#D9958C",
+        )
+
+        p.rectangle(
+            (10, 29, 15, 148),
+            fill="#F1CF89",
+        )
+
+        p.polygon(
+            [(4, 149), (27, 149), (15, 179)],
+            fill="#D9BD97",
+        )
+
+        p.polygon(
+            [(11, 169), (19, 169), (15, 179)],
+            fill="#374D43",
+        )
+
+        pencil = pencil.rotate(
+            -29,
+            expand=True,
+            resample=Image.Resampling.BICUBIC,
+        )
+
+        base.alpha_composite(
+            pencil,
+            (258, 92),
+        )
+
+    # 책갈피: 펼친 책과 장식 책갈피
+    else:
+        d.rounded_rectangle(
+            (72, 77, 366, 277),
+            radius=15,
+            fill="#D4C1E6",
+        )
+
+        d.rounded_rectangle(
+            (64, 68, 358, 268),
+            radius=15,
+            fill="#8673AA",
+        )
+
+        d.rounded_rectangle(
+            (77, 58, 345, 252),
+            radius=12,
+            fill="#FDF9FF",
+        )
+
+        # 펼친 책의 가운데
+        d.line(
+            (211, 60, 211, 251),
+            fill="#D1C0E4",
+            width=5,
+        )
+
+        # 책의 문장
+        for y in range(88, 232, 23):
+            d.rounded_rectangle(
+                (91, y, 192, y + 4),
+                radius=2,
+                fill="#DCD0E9",
+            )
+
+            d.rounded_rectangle(
+                (232, y, 331, y + 4),
+                radius=2,
+                fill="#DCD0E9",
+            )
+
+        # 책갈피 모양
+        d.polygon(
+            [
+                (224, 27),
+                (303, 27),
+                (303, 255),
+                (264, 231),
+                (224, 255),
+            ],
+            fill="#B591D3",
+            outline="#9876B9",
+            width=3,
+        )
+
+        star(
+            264,
+            78,
+            22,
+            "#FFF3C8",
+        )
+
+        for y, end in [
+            (126, 288),
+            (143, 288),
+            (160, 282),
+        ]:
+            d.rounded_rectangle(
+                (239, y, end, y + 5),
+                radius=2,
+                fill="#F9F1FF",
+            )
+
+    # 활동 선택 시 캐릭터 등장
     if character_here:
         if CHARACTER_PATH.exists():
             with Image.open(CHARACTER_PATH) as raw:
                 character = raw.convert("RGBA")
 
                 character.thumbnail(
-                    (215, 245),
+                    (100, 110),
                     Image.Resampling.LANCZOS,
                 )
 
-                x = (w - character.width) // 2
-                y = h - character.height - 5
-
                 base.alpha_composite(
-                    character, (x, y)
+                    character,
+                    (
+                        w - character.width - 13,
+                        h - character.height - 12,
+                    ),
                 )
 
         else:
             d.ellipse(
-                (174, 208, 266, 300),
+                (357, 238, 422, 303),
                 fill="#FFD8C2",
             )
 
             d.ellipse(
-                (197, 240, 204, 249),
+                (374, 261, 380, 268),
                 fill="#403134",
             )
 
             d.ellipse(
-                (235, 240, 242, 249),
+                (399, 261, 405, 268),
                 fill="#403134",
             )
 
+    # 선택된 활동 강조
     if zone_selected:
         d.rounded_rectangle(
             (5, 5, w - 5, h - 5),
             radius=20,
             outline="#16845D",
-            width=11,
+            width=7,
         )
 
         d.ellipse(
-            (354, 8, 423, 77),
+            (380, 13, 427, 60),
             fill="#16845D",
         )
 
         d.line(
-            (371, 41, 386, 56, 410, 27),
-            fill="#FFFFFF",
-            width=8,
+            (390, 36, 400, 46, 417, 25),
+            fill="white",
+            width=5,
             joint="curve",
-        )
-
-    elif character_here:
-        d.rounded_rectangle(
-            (5, 5, w - 5, h - 5),
-            radius=20,
-            outline="#F6C34E",
-            width=7,
         )
 
     return base.convert("RGB")
@@ -851,7 +1044,10 @@ def make_bookmark(
 
     if author:
         author_y = int(
-            h * (0.43 if layout == "가로 문장 카드" else 0.41)
+            h * (
+                0.43 if layout == "가로 문장 카드"
+                else 0.41
+            )
         )
 
         d.text(
@@ -863,11 +1059,17 @@ def make_bookmark(
         )
 
     area_top = int(
-        h * (0.44 if layout == "가로 문장 카드" else 0.48)
+        h * (
+            0.44 if layout == "가로 문장 카드"
+            else 0.48
+        )
     )
 
     area_bottom = int(
-        h * (0.73 if layout == "가로 문장 카드" else 0.79)
+        h * (
+            0.73 if layout == "가로 문장 카드"
+            else 0.79
+        )
     )
 
     for fontsize in (42, 38, 34, 30, 27, 24, 21, 18):
@@ -906,7 +1108,10 @@ def make_bookmark(
         )
 
     divider_y = int(
-        h * (0.78 if layout == "가로 문장 카드" else 0.85)
+        h * (
+            0.78 if layout == "가로 문장 카드"
+            else 0.85
+        )
     )
 
     d.line(
@@ -921,7 +1126,8 @@ def make_bookmark(
         (
             cx,
             int(h * (
-                0.835 if layout == "가로 문장 카드" else 0.91
+                0.835 if layout == "가로 문장 카드"
+                else 0.91
             )),
         ),
         footer,
@@ -1063,7 +1269,10 @@ def request_book_api(endpoint, parameters, api_key):
         )
 
         try:
-            with API_OPENER.open(request, timeout=8) as response:
+            with API_OPENER.open(
+                request,
+                timeout=8,
+            ) as response:
                 payload = response.read(1_500_001)
 
         except HTTPError as exc:
@@ -1089,7 +1298,8 @@ def request_book_api(endpoint, parameters, api_key):
 
         body = (
             parsed.get("response")
-            if isinstance(parsed, dict) else None
+            if isinstance(parsed, dict)
+            else None
         )
 
         if not isinstance(body, dict):
@@ -1619,17 +1829,47 @@ activity_cols = st.columns(3, gap="small")
 for i, col in enumerate(activity_cols):
     with col:
         with st.container(border=True):
-            st.markdown(f"**{EMOJIS[i]} {ZONES[i]}**")
 
             is_selected = st.session_state.bm_zone == i
 
-            st.image(
-                shelf_image(
-                    i,
-                    character_here=is_selected,
-                    zone_selected=is_selected,
-                ),
-                width=190,
+            # 활동별 일러스트 중앙 배치
+            left_space, picture_col, right_space = st.columns(
+                [1, 8, 1]
+            )
+
+            with picture_col:
+                st.image(
+                    activity_image(
+                        i,
+                        character_here=is_selected,
+                        zone_selected=is_selected,
+                    ),
+                    use_container_width=True,
+                )
+
+            # 활동 이름 및 기능 안내
+            st.markdown(
+                f"""
+                <div style="
+                    text-align:center;
+                    font-size:20px;
+                    font-weight:700;
+                    padding:6px 0;
+                ">
+                    {EMOJIS[i]} {ZONES[i]}
+                </div>
+                <div style="
+                    text-align:center;
+                    font-size:14px;
+                    color:#7C7C7C;
+                    min-height:48px;
+                    padding:4px 4px 10px;
+                    line-height:1.5;
+                ">
+                    {ACTIVITY_DESCRIPTIONS[i]}
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
             if st.button(
