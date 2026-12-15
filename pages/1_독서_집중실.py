@@ -14,8 +14,8 @@ st.set_page_config(page_title="북플래닛 | 독서 집중실", page_icon="⏱�
 ROOT = Path(__file__).resolve().parent.parent
 SOUNDS = {
     "🌫️ 백색소음": ("white_noise.ogg", "백색소음"),
-    "🔔 저음 싱잉볼": ("singing_bowl_original.wav", "0.85배속으로 재생하는 저음 싱잉볼"),
-    "🌧️ 잔잔한 빗소리": ("rain.wav", "잔잔하게 내리는 빗소리"),
+    "🔔 싱잉볼": ("singing_bowl_original.wav", "0.85배속으로 재생하는 싱잉볼"),
+    "🌧️ 빗소리": ("rain.wav", "빗소리"),
 }
 
 # 모든 화면의 공통 디자인: 단색 배경, 높은 명도 대비, 웹 글꼴
