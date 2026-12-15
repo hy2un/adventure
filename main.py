@@ -114,8 +114,9 @@ def register_user(username, password):
         r"[A-Za-z0-9_]{3,20}", username
     ):
         return (
-            "아이디는 영문·숫자·밑줄로 "
-            "3~20자 입력해 주세요."
+            "아이디는 3~20자여야 합니다. "
+            "영문 대소문자, 숫자, 밑줄(_)만 사용할 수 있으며 "
+            "문자를 반드시 혼합할 필요는 없습니다."
         )
 
     if len(password) < 8:
@@ -671,7 +672,9 @@ def ko_font(size):
 
     for path in candidates:
         if Path(path).exists():
-            return ImageFont.truetype(str(path), size)
+            return ImageFont.truetype(
+                str(path), size
+            )
 
     raise RuntimeError(
         "책갈피에 사용할 한글 글꼴이 없습니다."
@@ -1417,9 +1420,7 @@ with st.sidebar:
     for path, label in links:
         if (ROOT / path).is_file():
             st.page_link(
-                path,
-                label=label,
-                use_container_width=True,
+                path, label=label, use_container_width=True
             )
 
     st.divider()
@@ -1486,10 +1487,12 @@ with st.sidebar:
         # 회원가입
         with signup_tab:
 
-            # 회원가입 전 입력 조건 안내
+            # 회원가입 전 필수 조건과 사용 가능 문자 안내
             st.info(
                 "**회원가입 안내**\n\n"
-                "- 아이디: 영문·숫자·밑줄(_) 3~20자\n"
+                "- 아이디 길이: 3~20자\n"
+                "- 사용 가능 문자: 영문 대소문자, 숫자, 밑줄(_)\n"
+                "- 영문, 숫자, 밑줄을 반드시 혼합할 필요는 없습니다.\n"
                 "- 비밀번호: 8~128자\n"
                 "- 비밀번호 확인: 동일하게 입력"
             )
@@ -1497,7 +1500,7 @@ with st.sidebar:
             with st.form("signup_form", clear_on_submit=True):
                 new_username = st.text_input(
                     "새 아이디",
-                    placeholder="예: book123",
+                    placeholder="예: bookplanet, book123",
                 )
 
                 new_password = st.text_input(
