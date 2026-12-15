@@ -28,51 +28,62 @@ PALETTES = {
     '바다': ('#E7F4FA', '#3685A3', '#264D67'),
 }
 
-# 공통 우주 테마와 글꼴
-
+# 모든 화면의 공통 디자인: 단색 배경, 높은 명도 대비, 웹 글꼴
+# 각 페이지에 독립적으로 포함되어 별도의 모듈 설치가 필요하지 않다.
 def apply_space_theme():
     st.markdown('''<style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css');
     @font-face {font-family:GmarketSans;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:700;font-display:swap;}
-    .stApp {color:#39334E;background-color:#F6F4FC;background-image:radial-gradient(ellipse at 10% 10%,#E7DFF7,transparent 35%),radial-gradient(ellipse at 90% 35%,#DFEDF9,transparent 35%),radial-gradient(ellipse at 30% 90%,#F2E4F3,transparent 35%),radial-gradient(circle,#CFC4E8 1px,transparent 1.5px);background-size:auto,auto,auto,32px 32px;}
-    .stApp,p,label,input,textarea,button {font-family:Pretendard,'Malgun Gothic',sans-serif!important;}
-    h1,h2,h3,h4 {font-family:GmarketSans,Pretendard,sans-serif!important;color:#40365E;letter-spacing:-.5px;}
-    [data-testid="stHeader"] {background:rgba(246,244,252,.9);}
+    .stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"] {background:#F8FAFC!important;background-image:none!important;color:#111827!important;}
+    .stApp,p,label,input,textarea,button,select {font-family:Pretendard,'Malgun Gothic',sans-serif!important;}
+    [data-testid="stMain"] :is(h1,h2,h3,h4) {font-family:GmarketSans,Pretendard,'Malgun Gothic',sans-serif!important;color:#111827!important;letter-spacing:-.5px;}
+    [data-testid="stMain"] :is(p,label,li) {color:#182230;}
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:#374151!important;}
+    [data-testid="stHeader"] {background:#F8FAFC!important;}
     [data-testid="stMainBlockContainer"] {max-width:1350px;padding-top:2rem;padding-bottom:3rem;}
-    [data-testid="stSidebar"] {background:linear-gradient(155deg,#25223F,#40365F,#594B78);border-right:1px solid #655983;}
-    [data-testid="stSidebar"] :is(h1,h2,h3,h4,label,a,p) {color:#F4EFFF!important;}
-    [data-testid="stSidebar"] input {background:#FAF8FF!important;color:#39334E!important;}
-    [data-testid="stSidebar"] [data-baseweb="input"] {background:#FAF8FF!important;}
-    [data-testid="stSidebar"] [role="tab"] {color:#F4EFFF!important;background:transparent;}
-    [data-testid="stSidebar"] a:hover {background:#FFFFFF20;border-radius:12px;}
-    [data-testid="stSidebar"] [data-testid="stAlert"] {background:#F4EEFF;}
-    [data-testid="stSidebar"] [data-testid="stAlert"] :is(p,li) {color:#39334E!important;}
+    [data-testid="stSidebar"] {background:#111827!important;background-image:none!important;border-right:1px solid #263246;}
+    [data-testid="stSidebar"] :is(h1,h2,h3,h4,label,a,p,li) {color:#F8FAFC!important;}
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#E2E8F0!important;}
+    [data-testid="stSidebar"] a:hover {background:#273449;border-radius:10px;}
+    [data-testid="stSidebar"] [role="tab"] {color:#F8FAFC!important;background:transparent!important;}
+    [data-testid="stSidebar"] [data-testid="stAlert"] {background:#E8F0FA!important;border-radius:12px;}
+    [data-testid="stSidebar"] [data-testid="stAlert"] :is(p,li) {color:#132239!important;}
+    [data-testid="stSidebar"] [data-testid="stForm"] {background:#1C283A!important;border:1px solid #46566B!important;}
     [data-testid="stSidebar"] button p {color:inherit!important;}
-    [data-testid="stSidebar"] button:not([role="tab"]) {color:#45375E;}
-    .stButton button,.stDownloadButton button,.stFormSubmitButton button {border-radius:13px!important;font-weight:600;min-height:43px;transition:all .2s ease;}
-    button[kind="primary"],button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primary"],button[data-testid="stBaseButton-primaryFormSubmit"] {background:linear-gradient(120deg,#8872C4,#7056AB)!important;color:white!important;border:none!important;box-shadow:0 3px 10px #BFB0E480;}
-    button[kind="primary"]:hover,button[kind="primaryFormSubmit"]:hover {background:#67509E!important;}
-    .stButton button:disabled {background:#E5DDF4!important;color:#675487!important;border:1px solid #C9B9E3!important;opacity:1;}
-    [data-testid="stVerticalBlockBorderWrapper"] {border-radius:21px!important;border-color:#DED6EC!important;background:#FFFFFFB0;}
-    [data-testid="stExpander"],[data-testid="stForm"] {background:#FFFFFFCC;border-radius:16px;}
-    [data-testid="stSidebar"] [data-testid="stForm"] {background:#FFFFFF10;}
-    [data-testid="stImage"] img {border-radius:15px;}
-    .bp-banner {position:relative;overflow:hidden;border-radius:26px;padding:36px 30px;margin-bottom:22px;min-height:185px;background:radial-gradient(circle at 72% 28%,#8772B6,transparent 48%),linear-gradient(120deg,#292540,#514373,#74619F);box-shadow:0 8px 24px #6B599C35;}
-    .bp-banner:before {content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 1px,transparent 1.6px),radial-gradient(circle,#e7d9ff 1.3px,transparent 2px);background-size:43px 43px,79px 79px;background-position:5px 12px,25px 30px;opacity:.55;}
-    .bp-banner-title {position:relative;z-index:2;color:#fff;font-family:GmarketSans,Pretendard,sans-serif;font-size:clamp(24px,4vw,42px);font-weight:700;letter-spacing:2px;margin:8px 0;}
-    .bp-banner-label {position:relative;color:#CFC2F2;font-size:12px;font-weight:700;letter-spacing:3px;}
-    .bp-banner-sub {position:relative;z-index:2;max-width:70%;color:#EFE7FF;font-size:16px;line-height:1.7;}
-    .bp-planet {position:absolute;right:9%;top:28px;width:125px;height:125px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#F3E7FF,#B39DDE 48%,#7E64B4);box-shadow:inset -13px -7px 20px #5F499C55,0 0 45px #E1CAFF40;}
-    .bp-orbit {position:absolute;right:calc(9% - 35px);top:69px;width:195px;height:44px;border:7px solid #E7D7FF;border-radius:50%;transform:rotate(-25deg);}
-    .bp-card-title {text-align:center;color:#40365E;font-family:GmarketSans,Pretendard,sans-serif;font-weight:700;font-size:20px;padding:8px 0;}
-    .bp-card-desc {text-align:center;color:#665D7A;font-size:14px;min-height:48px;padding:3px 4px 10px;line-height:1.6;}
-    .bp-card-label {color:#7965A3;font-size:11px;text-align:center;font-weight:700;letter-spacing:2px;padding-top:9px;}
-    @media(max-width:600px){.bp-banner{padding:25px 18px;}.bp-planet{width:76px;height:76px;right:7%;top:30px;opacity:.45;}.bp-orbit{width:110px;height:30px;right:1%;top:50px;border-width:5px;opacity:.45;}.bp-banner-sub{font-size:13px;max-width:90%;}}
+    [data-testid="stSidebar"] button:not([role="tab"]) {color:#111827;}
+    [data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div {background:#FFFFFF!important;color:#111827!important;border-color:#A9B6C6!important;}
+    input,textarea {color:#111827!important;background:#FFFFFF!important;}
+    input::placeholder,textarea::placeholder {color:#596579!important;opacity:1;}
+    [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stMain"] [data-testid="stForm"], [data-testid="stMain"] [data-testid="stExpander"] {background:#FFFFFF!important;border-radius:16px!important;border-color:#CBD5E1!important;}
+    [data-testid="stMain"] [data-testid="stMetricValue"] {color:#111827!important;}
+    [data-testid="stMain"] [data-testid="stMetricLabel"] p {color:#263246!important;font-weight:600;}
+    .stButton button,.stDownloadButton button,.stFormSubmitButton button {border-radius:10px!important;font-weight:650;min-height:42px;}
+    button[kind="primary"],button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primary"],button[data-testid="stBaseButton-primaryFormSubmit"] {background:#17263D!important;color:#FFFFFF!important;border:1px solid #17263D!important;}
+    button[kind="primary"] p,button[kind="primaryFormSubmit"] p,button[data-testid="stBaseButton-primary"] p,button[data-testid="stBaseButton-primaryFormSubmit"] p {color:#FFFFFF!important;}
+    button[kind="primary"]:hover,button[kind="primaryFormSubmit"]:hover {background:#30465F!important;}
+    button[kind="secondary"],button[kind="secondaryFormSubmit"] {color:#111827!important;background:#FFFFFF!important;border:1px solid #A9B6C6!important;}
+    .stButton button:disabled {background:#E2E8F0!important;color:#334155!important;border:1px solid #CBD5E1!important;opacity:1!important;}
+    .stButton button:disabled p {color:#334155!important;}
+    button:focus-visible,a:focus-visible {outline:3px solid #3976B8!important;outline-offset:2px;}
+    [data-testid="stProgress"] [role="progressbar"] > div > div {background:#233B59!important;}
+    [data-testid="stImage"] img {border-radius:12px;}
+    .bp-banner {position:relative;overflow:hidden;border-radius:20px;padding:32px 34px;margin-bottom:20px;min-height:182px;background:#101827!important;background-image:none!important;box-shadow:none!important;}
+    .bp-banner:before {content:none!important;}
+    .bp-banner-title {position:relative;z-index:2;color:#FFFFFF!important;font-family:GmarketSans,Pretendard,sans-serif;font-size:clamp(25px,4vw,42px);font-weight:700;letter-spacing:1.5px;margin:8px 0;}
+    .bp-banner-label {position:relative;color:#DBEAFE!important;font-size:13px;font-weight:700;letter-spacing:2px;}
+    .bp-banner-sub {position:relative;z-index:2;max-width:76%;color:#F1F5F9!important;font-size:16px;line-height:1.7;}
+    .bp-planet {position:absolute;right:10%;top:37px;width:110px;height:110px;border-radius:50%;background:#7690AE;border:1px solid #A7BCD3;}
+    .bp-orbit {position:absolute;right:calc(10% - 30px);top:72px;width:170px;height:39px;border:6px solid #CEDCE9;border-radius:50%;transform:rotate(-25deg);}
+    .bp-card-title {text-align:center;color:#111827;font-family:GmarketSans,Pretendard,sans-serif;font-weight:700;font-size:20px;padding:8px 0;}
+    .bp-card-desc {text-align:center;color:#334155;font-size:15px;min-height:48px;padding:3px 4px 10px;line-height:1.6;}
+    .bp-card-label {color:#334155;font-size:12px;text-align:center;font-weight:700;letter-spacing:1px;padding-top:9px;}
+    @media(max-width:600px){.bp-banner{padding:24px 18px;}.bp-planet,.bp-orbit{display:none;}.bp-banner-sub{font-size:15px;max-width:100%;}}
     </style>''', unsafe_allow_html=True)
 
 
-def show_space_banner():
-    st.markdown('''<div class="bp-banner"><div class="bp-planet"></div><div class="bp-orbit"></div><div class="bp-banner-label">YOUR READING UNIVERSE</div><div class="bp-banner-title">BOOK PLANET</div><div class="bp-banner-sub">북플래닛, 나만의 독서 행성<br>오늘도 새로운 독서 여행을 시작하세요.</div></div>''', unsafe_allow_html=True)
+def show_space_banner(subtitle='북플래닛, 나만의 독서 행성', description='오늘도 새로운 독서 여행을 시작하세요.'):
+    # 배경은 무지로 유지하고 행성 하나로 우주 콘셉트를 표현한다.
+    st.markdown(f'''<div class="bp-banner"><div class="bp-planet"></div><div class="bp-orbit"></div><div class="bp-banner-label">YOUR READING UNIVERSE</div><div class="bp-banner-title">BOOK PLANET</div><div class="bp-banner-sub">{subtitle}<br>{description}</div></div>''', unsafe_allow_html=True)
 
 
 # 사용자 세션 및 계정
@@ -93,10 +104,12 @@ def reset_session():
 
 
 def password_hash(password,salt):
+    # PBKDF2 해시와 사용자별 salt로 비밀번호 원문 저장을 피한다.
     return hashlib.pbkdf2_hmac('sha256',password.encode('utf-8'),salt,200_000)
 
 
 def register_user(username,password):
+    # 아이디 정규표현식과 비밀번호 길이를 검사하고 중복 가입을 제한한다.
     if not re.fullmatch(r'[A-Za-z0-9_]{3,20}',username):
         return '아이디는 3~20자여야 합니다. 영문 대소문자, 숫자, 밑줄(_)만 사용할 수 있으며 문자를 반드시 혼합할 필요는 없습니다.'
     if len(password)<8:
@@ -115,6 +128,7 @@ def register_user(username,password):
 
 
 def authenticate(username,password):
+    # 저장된 해시와 입력한 비밀번호의 해시를 비교하여 로그인한다.
     try:
         with db_connect() as db:
             row=db.execute('SELECT id,salt,pw_hash FROM users WHERE username=?',(username,)).fetchone()
@@ -126,6 +140,7 @@ def authenticate(username,password):
 
 
 def load_records(user_id):
+    # 로그인한 사용자 ID에 해당하는 데이터만 조회한다.
     try:
         with db_connect() as db:
             book_rows=db.execute('SELECT book_key,title,author FROM books WHERE user_id=?',(user_id,)).fetchall()
@@ -168,6 +183,7 @@ def insert_event(db,uid,event):
 
 
 def save_record(table,data,key):
+    # 기록의 종류에 따라 저장하고 독후감의 중복 저장을 방지한다.
     if table not in TABLES:
         return False
     uid=st.session_state.bm_user_id
@@ -265,73 +281,72 @@ def star(d, x, y, r, fill):
 
 @st.cache_data(show_spinner=False)
 def astronaut_image():
-    im = Image.new('RGBA', (180, 210))
-    d = ImageDraw.Draw(im)
-    ink = '#8078A5'; white = '#FFFCF7'; purple = '#ADA2DE'
-    d.ellipse((36,184,146,199), fill='#DCD3EF')
-    d.rounded_rectangle((44,98,136,169), 20, fill=purple, outline=ink, width=3)
-    for x in (39,107):
-        d.rounded_rectangle((x,113,x+33,163), 14, fill=white, outline=ink, width=3)
-    for x in (57,94):
-        d.rounded_rectangle((x,151,x+29,190), 11, fill=white, outline=ink, width=3)
-        d.rounded_rectangle((x-4,179,x+33,192), 7, fill=purple, outline=ink, width=2)
-    d.rounded_rectangle((54,98,126,174), 19, fill=white, outline=ink, width=3)
-    for x in (19,136):
-        d.rounded_rectangle((x,45,x+25,88), 12, fill=purple, outline=ink, width=3)
-    d.ellipse((25,8,155,135), fill=white, outline=ink, width=3)
-    d.ellipse((37,20,143,123), fill='#D9EDF9', outline='#9FBBD3', width=2)
-    d.ellipse((49,30,131,114), fill='#63536D')
-    d.ellipse((56,48,124,113), fill='#FFE5D3')
-    d.polygon([(53,64),(57,46),(74,37),(101,37),(123,49),(129,65),(110,54),(98,67),(85,53),(73,64),(64,54)],fill='#63536D')
-    for x in (73,103):
-        d.ellipse((x,73,x+8,83),fill='#514458')
-        d.ellipse((x+2,74,x+4,76),fill='white')
-    for x in (63,109):
-        d.ellipse((x,87,x+11,93),fill='#F4B7BC')
-    d.arc((85,84,96,96),0,180,fill='#87586B',width=2)
-    d.arc((42,24,137,119),200,270,fill='white',width=5)
-    d.rounded_rectangle((65,123,115,134),5,fill=purple,outline=ink,width=2)
-    d.rounded_rectangle((50,142,130,174),6,fill='#8878C6',outline=ink,width=2)
-    d.rounded_rectangle((54,137,126,168),4,fill='#FFF8EC',outline='#A79AC6',width=2)
-    d.line((90,138,90,167),fill='#B6A8D5',width=2)
-    for y in (146,153,160):
-        d.line((60,y,83,y),fill='#C9BDE0',width=2)
-        d.line((97,y,120,y),fill='#C9BDE0',width=2)
-    for x in (41,123):
-        d.ellipse((x,151,x+15,166),fill=white,outline=ink,width=2)
-    star(d,140,16,12,'#F4CE76')
-    return im
+    # 얼굴 대신 반짝이는 바이저를 사용한 둥근 우주 탐사원.
+    # 고해상도로 그린 뒤 축소하여 작은 화면에서도 윤곽이 부드럽다.
+    image = Image.new('RGBA', (360, 420), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    outline, suit, accent = '#293D58', '#FFFFFF', '#B4CDDF'
+    draw.ellipse((81, 369, 285, 398), fill='#D3DEE8')
+    draw.rounded_rectangle((68, 199, 292, 326), 43, fill='#7795B4', outline=outline, width=5)
+    # 우주복 팔과 다리
+    for x in (77, 233):
+        draw.rounded_rectangle((x, 219, x+49, 316), 23, fill=suit, outline=outline, width=5)
+    for x in (118, 195):
+        draw.rounded_rectangle((x, 301, x+51, 371), 19, fill=suit, outline=outline, width=5)
+        draw.rounded_rectangle((x-10, 351, x+62, 380), 14, fill=accent, outline=outline, width=5)
+    draw.rounded_rectangle((113, 199, 247, 337), 34, fill=suit, outline=outline, width=5)
+    draw.rounded_rectangle((126, 304, 234, 323), 8, fill=accent)
+    # 헬멧과 귀 양옆의 장치
+    for x in (38, 269):
+        draw.rounded_rectangle((x, 99, x+53, 180), 23, fill=accent, outline=outline, width=5)
+    draw.ellipse((49, 16, 311, 261), fill=suit, outline=outline, width=6)
+    draw.ellipse((69, 34, 291, 237), fill='#CBDCE8', outline='#7896B4', width=4)
+    draw.ellipse((83, 47, 277, 224), fill='#17283E')
+    draw.arc((92, 56, 268, 218), 199, 276, fill='#7797B4', width=9)
+    draw.ellipse((217, 68, 235, 86), fill='#D7F0FF')
+    # 바이저 안쪽의 작은 표정
+    for x in (127, 209):
+        draw.rounded_rectangle((x, 119, x+19, 150), 9, fill='#DAF4FF')
+    draw.arc((163, 142, 198, 173), 15, 165, fill='#DAF4FF', width=5)
+    draw.rounded_rectangle((132, 236, 228, 260), 10, fill=accent, outline=outline, width=4)
+    # 양손에 든 책: 펼친 페이지와 표지
+    draw.rounded_rectangle((108, 272, 252, 326), 10, fill='#34536E', outline=outline, width=4)
+    draw.polygon([(115,266),(180,278),(245,266),(245,314),(180,326),(115,314)], fill='#FFFDF5', outline=outline, width=3)
+    draw.line((180,278,180,326), fill='#8FA4B7', width=3)
+    for y in (286, 295, 304):
+        draw.line((124,y,169,y+7), fill='#AABCCB', width=3)
+        draw.line((191,y+7,236,y), fill='#AABCCB', width=3)
+    for x in (94, 238):
+        draw.ellipse((x, 288, x+29, 317), fill=suit, outline=outline, width=4)
+    return image.resize((180, 210), Image.Resampling.LANCZOS)
+
 
 @st.cache_data(show_spinner=False)
 def activity_image(index, character_here, zone_selected):
-    w,h=480,320
-    colors=[('#FFF4E9','#F5DFD0','#BD8B75','#A57368'),('#EEF9F5','#D6ECE5','#78B6A2','#498A7C'),('#F6F0FD','#E3D8F8','#A78BD5','#8265B6')]
+    width,height=480,320
+    colors=[('#FFF7ED','#F4E2CB','#C79D70','#754B2D'),('#F0F8F5','#D9ECE6','#83AB9D','#2B6154'),('#F0F5FA','#DCE6F0','#90ABC2','#304D6B')]
     bg, soft, mid, dark=colors[index]
-    im=Image.new('RGBA',(w,h),bg); d=ImageDraw.Draw(im)
-    d.ellipse((88,25,350,287),fill=soft)
-    d.arc((39,79,408,251),0,360,fill=mid,width=2)
-    d.ellipse((354,83,372,101),fill=mid)
-    for x,y,r in [(42,46,8),(397,44,10),(65,259,5),(422,150,5),(314,33,4),(37,153,4)]:
-        star(d,x,y,r,mid)
-    d.ellipse((102,253,326,272),fill=soft)
+    image=Image.new('RGBA',(width,height),bg); draw=ImageDraw.Draw(image)
+    # 장식 없는 단색 배경과 부드러운 원형 받침만 사용한다.
+    draw.ellipse((72,22,347,297),fill=soft)
     if index==0:
-        d.rounded_rectangle((104,65,321,247),24,fill=mid)
-        d.rounded_rectangle((96,56,313,238),24,fill='#FFFCF8',outline=dark,width=2)
+        draw.rounded_rectangle((104,65,321,247),24,fill=mid)
+        draw.rounded_rectangle((96,56,313,238),24,fill='#FFFCF8',outline=dark,width=2)
         for n in range(5):
-            star(d,125+n*39,94,15,'#E9B64E' if n<4 else '#E6D8D5')
-        d.rounded_rectangle((118,123,289,195),18,fill=soft)
-        d.polygon([(137,186),(137,214),(165,191)],fill=soft)
+            star(draw,125+n*39,94,15,'#E9B64E' if n<4 else '#E6D8D5')
+        draw.rounded_rectangle((118,123,289,195),18,fill=soft)
+        draw.polygon([(137,186),(137,214),(165,191)],fill=soft)
         for y,end in [(140,270),(157,254),(174,235)]:
-            d.rounded_rectangle((135,y,end,y+5),2,fill=dark)
+            draw.rounded_rectangle((135,y,end,y+5),2,fill=dark)
     elif index==1:
-        d.rounded_rectangle((123,46,295,249),18,fill=mid)
-        d.rounded_rectangle((114,39,286,241),18,fill='#FFFFFA',outline=dark,width=2)
-        d.rounded_rectangle((114,39,140,241),12,fill=soft)
+        draw.rounded_rectangle((123,46,295,249),18,fill=mid)
+        draw.rounded_rectangle((114,39,286,241),18,fill='#FFFFFA',outline=dark,width=2)
+        draw.rounded_rectangle((114,39,140,241),12,fill=soft)
         for y in (65,99,133,167,201):
-            d.rounded_rectangle((104,y-3,138,y+3),3,fill=mid)
-        d.rounded_rectangle((154,66,252,75),4,fill=dark)
+            draw.rounded_rectangle((104,y-3,138,y+3),3,fill=mid)
+        draw.rounded_rectangle((154,66,252,75),4,fill=dark)
         for y,end in [(98,264),(117,258),(136,264),(161,257),(180,264),(199,247)]:
-            d.rounded_rectangle((154,y,end,y+4),2,fill=mid)
+            draw.rounded_rectangle((154,y,end,y+4),2,fill=mid)
         pencil=Image.new('RGBA',(30,168)); p=ImageDraw.Draw(pencil)
         p.rounded_rectangle((3,0,27,139),6,fill='#E7B65E',outline='#BC914D',width=2)
         p.rounded_rectangle((3,0,27,20),6,fill='#E6A1A9')
@@ -339,26 +354,26 @@ def activity_image(index, character_here, zone_selected):
         p.line((10,31,10,134),fill='#FBE0A1',width=3)
         p.polygon([(3,139),(27,139),(15,166)],fill='#E8CAA3')
         p.polygon([(10,155),(20,155),(15,166)],fill='#5C6070')
-        im.alpha_composite(pencil.rotate(-32,expand=True,resample=Image.Resampling.BICUBIC),(238,78))
+        image.alpha_composite(pencil.rotate(-32,expand=True,resample=Image.Resampling.BICUBIC),(238,78))
     else:
-        d.rounded_rectangle((76,84,332,243),17,fill=dark)
-        d.rounded_rectangle((82,75,326,232),15,fill='#FFFCFF')
-        d.line((204,78,204,230),fill=mid,width=3)
+        draw.rounded_rectangle((76,84,332,243),17,fill=dark)
+        draw.rounded_rectangle((82,75,326,232),15,fill='#FFFCFF')
+        draw.line((204,78,204,230),fill=mid,width=3)
         for y in (102,121,140,159,178,197):
-            d.rounded_rectangle((96,y,190,y+4),2,fill=soft)
-            d.rounded_rectangle((219,y,312,y+4),2,fill=soft)
-        d.polygon([(238,48),(291,48),(291,224),(265,207),(238,224)],fill=mid,outline=dark,width=2)
-        star(d,265,83,16,'#F9E1A0')
+            draw.rounded_rectangle((96,y,190,y+4),2,fill=soft)
+            draw.rounded_rectangle((219,y,312,y+4),2,fill=soft)
+        draw.polygon([(238,48),(291,48),(291,224),(265,207),(238,224)],fill=mid,outline=dark,width=2)
+        star(draw,265,83,16,'#F9E1A0')
         for y in (118,132,146):
-            d.rounded_rectangle((248,y,282,y+4),2,fill='#F5EFFF')
+            draw.rounded_rectangle((248,y,282,y+4),2,fill='#F5EFFF')
     if character_here:
         mascot=astronaut_image().copy(); mascot.thumbnail((126,147),Image.Resampling.LANCZOS)
-        im.alpha_composite(mascot,(344,160))
+        image.alpha_composite(mascot,(344,160))
     if zone_selected:
-        d.rounded_rectangle((4,4,w-5,h-5),23,outline='#8C72C8',width=5)
-        d.ellipse((430,15,465,50),fill='#8C72C8')
-        d.line((438,32,446,39,458,25),fill='white',width=4,joint='curve')
-    return im.convert('RGB')
+        draw.rounded_rectangle((4,4,width-5,height-5),23,outline='#17263D',width=5)
+        draw.ellipse((430,15,465,50),fill='#17263D')
+        draw.line((438,32,446,39,458,25),fill='white',width=4,joint='curve')
+    return image.convert('RGB')
 
 # 책갈피 제작
 
@@ -406,6 +421,7 @@ def draw_motif(draw,motif,cx,cy,color,scale=1.0):
 
 
 def make_bookmark(title,author,quote,palette,layout='클래식 세로',motif='별',signature=''):
+    # 글자 길이에 맞춰 줄바꿈과 글자 크기를 조절하여 PNG를 생성한다.
     if layout=='가로 문장 카드':
         w,h=1000,600
     elif layout=='미니 책갈피':
@@ -508,6 +524,7 @@ API_OPENER=build_opener(HTTPSOnlyRedirect)
 
 @st.cache_data(ttl=3600,show_spinner=False)
 def request_book_api(endpoint,parameters,api_key):
+    # HTTPS 주소로 요청하고 연결 오류나 잘못된 응답이 발생하면 재시도한다.
     query=dict(parameters)
     query.update(authKey=api_key,format='json')
     issues=[]
@@ -557,6 +574,7 @@ def normalized_title(text):
 
 
 def find_books(keyword,api_key,mode='제목'):
+    # 제목을 정규화하여 비교한 뒤 정확도가 높은 도서를 우선 표시한다.
     if mode=='주제·키워드':
         return request_book_api('srchBooks',dict(keyword=keyword,pageNo=1,pageSize=9),api_key)
     term=normalized_title(keyword)
