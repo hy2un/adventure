@@ -256,9 +256,9 @@ def load_records(user_id):
         for key, title, author, publisher, image_url in library_rows
     }
 
-    st.session_state.bm_selected = next(
-        iter(st.session_state.bm_books), None
-    )
+    # 로그인 후 이전 활동 도서를 자동으로 선택하지 않음
+    # 기존 기록은 유지하고 사용자가 새로 활동 도서를 선택하도록 함
+    st.session_state.bm_selected = None
 
     st.session_state.bm_png = None
     st.session_state.bm_png_key = None
@@ -326,7 +326,9 @@ def save_record(table, data, key):
     # 저장된 독후감은 수정하거나 덮어쓸 수 없음
     if table == "bookmoa_reports":
         if key in st.session_state.bm_reports:
-            st.warning("이미 저장된 독후감은 열람만 가능합니다.")
+            st.warning(
+                "이미 저장된 독후감은 열람만 가능합니다."
+            )
             return False
 
     # 비로그인 체험 기록
@@ -384,6 +386,7 @@ def save_record(table, data, key):
                         "이미 저장된 독후감은 "
                         "열람만 가능합니다."
                     )
+
                     return False
 
             else:
@@ -561,8 +564,11 @@ def shelf_image(index, character_here, zone_selected):
         )
 
     book_colors = [
-        "#DFA58C", "#7EB5CB", "#D6BE73",
-        "#B49CD1", "#7EB8A1",
+        "#DFA58C",
+        "#7EB5CB",
+        "#D6BE73",
+        "#B49CD1",
+        "#7EB8A1",
     ]
 
     for row, y in enumerate((116, 189, 259)):
@@ -672,6 +678,7 @@ def ko_font(size):
     )
 
 
+# 글자 길이에 따른 줄바꿈
 def word_lines(draw, text, font, max_width):
     result = []
     current = ""
@@ -730,13 +737,17 @@ def draw_motif(draw, motif, cx, cy, color, scale=1.0):
 
     elif motif == "꽃":
         for dx, dy in (
-            (-r//2, 0), (r//2, 0),
-            (0, -r//2), (0, r//2),
+            (-r//2, 0),
+            (r//2, 0),
+            (0, -r//2),
+            (0, r//2),
         ):
             draw.ellipse(
                 (
-                    cx+dx-r//2, cy+dy-r//2,
-                    cx+dx+r//2, cy+dy+r//2,
+                    cx+dx-r//2,
+                    cy+dy-r//2,
+                    cx+dx+r//2,
+                    cy+dy+r//2,
                 ),
                 fill=color,
             )
@@ -953,6 +964,7 @@ def clean_api_text(value, limit=160):
     return re.sub(r"\s+", " ", plain).strip()[:limit]
 
 
+# API 응답에서 도서 정보 추출
 def api_book_from_doc(raw):
     if not isinstance(raw, dict):
         return None
@@ -1024,6 +1036,7 @@ class HTTPSOnlyRedirect(HTTPRedirectHandler):
 API_OPENER = build_opener(HTTPSOnlyRedirect)
 
 
+# API 요청 및 응답 캐싱
 @st.cache_data(ttl=3600, show_spinner=False)
 def request_book_api(endpoint, parameters, api_key):
     query = dict(parameters)
@@ -1211,7 +1224,9 @@ def find_popular_books(api_key):
 # 도서 검색 결과 표시
 def display_catalog_books(books, prefix, columns=3):
     if not books:
-        st.info("검색 결과가 없습니다. 다른 키워드를 입력하세요.")
+        st.info(
+            "검색 결과가 없습니다. 다른 키워드를 입력하세요."
+        )
         return
 
     for i in range(0, len(books), columns):
@@ -1267,6 +1282,7 @@ def display_catalog_books(books, prefix, columns=3):
                         choose_activity_book(book)
 
 
+# 도서 검색 및 인기 대출도서 추천
 def show_book_catalog():
     st.markdown("#### 🔎 책 검색과 인기 도서 추천")
 
@@ -1387,7 +1403,7 @@ init_state()
 db_ready = check_database()
 
 
-# 사이드바 및 로그인
+# 공통 사이드바 및 로그인
 with st.sidebar:
     st.title("🪐 북플래닛")
 
@@ -1449,7 +1465,9 @@ with st.sidebar:
                 uid = authenticate(username.strip(), password)
 
                 if uid is None:
-                    st.error("아이디 또는 비밀번호를 확인해 주세요.")
+                    st.error(
+                        "아이디 또는 비밀번호를 확인해 주세요."
+                    )
 
                 else:
                     reset_session()
@@ -1461,7 +1479,9 @@ with st.sidebar:
                         st.rerun()
 
                     else:
-                        st.error("계정 기록을 불러올 수 없습니다.")
+                        st.error(
+                            "계정 기록을 불러올 수 없습니다."
+                        )
 
         # 회원가입
         with signup_tab:
@@ -1584,31 +1604,8 @@ with st.expander(
                 "author": author,
             })
 
-    # 이전 활동 도서 목록 유지
-    if st.session_state.bm_books:
-        st.markdown("#### 🕘 이전에 활동한 책")
-
-        keys = list(st.session_state.bm_books)
-
-        chosen = st.selectbox(
-            "기존 활동 도서",
-            keys,
-            format_func=lambda key: (
-                st.session_state.bm_books[key]["title"]
-            ),
-            index=(
-                keys.index(st.session_state.bm_selected)
-                if st.session_state.bm_selected in keys
-                else 0
-            ),
-        )
-
-        if st.button(
-            "선택한 책으로 활동",
-            key="bm_resume_activity",
-        ):
-            st.session_state.bm_selected = chosen
-            st.rerun()
+    # 이전 활동 도서 목록 및 재선택 버튼 제거
+    # 도서 검색, 인기 도서 추천, 직접 입력을 통해 활동 도서 선택
 
 
 # 활동 종류 선택
