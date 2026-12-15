@@ -40,7 +40,6 @@ st.set_page_config(
 )
 
 ROOT = Path(__file__).resolve().parent
-CHARACTER_PATH = ROOT / "reader_character.png"
 
 ZONES = ["한줄평", "독후감", "책갈피"]
 EMOJIS = ["💬", "📝", "🔖"]
@@ -263,8 +262,7 @@ def load_records(user_id):
         for key, title, author, publisher, image_url in library_rows
     }
 
-    # 로그인 후 이전 활동 도서를 자동으로 선택하지 않음
-    # 기존 기록은 유지하고 사용자가 새로 활동 도서를 선택하도록 함
+    # 로그인 후 이전 활동 도서 자동 선택 해제
     st.session_state.bm_selected = None
 
     st.session_state.bm_png = None
@@ -330,7 +328,7 @@ def save_record(table, data, key):
 
     event = make_event(key, event_type)
 
-    # 저장된 독후감은 수정하거나 덮어쓸 수 없음
+    # 저장된 독후감 덮어쓰기 방지
     if table == "bookmoa_reports":
         if key in st.session_state.bm_reports:
             st.warning(
@@ -338,7 +336,7 @@ def save_record(table, data, key):
             )
             return False
 
-    # 비로그인 체험 기록
+    # 비로그인 사용자 임시 기록
     if uid is None:
         if event_type:
             st.session_state.rg_events.append(event)
@@ -364,7 +362,6 @@ def save_record(table, data, key):
     try:
         with db_connect() as db:
 
-            # 독후감 최초 저장만 허용
             if table == "bookmoa_reports":
                 cursor = db.execute(
                     f"INSERT INTO {sql_table} "
@@ -413,7 +410,7 @@ def save_record(table, data, key):
         return False
 
 
-# 한줄평 삭제만 허용
+# 한줄평 삭제
 def delete_record(table, key):
     if table != "bookmoa_reviews":
         return False
@@ -510,15 +507,315 @@ def save_bookmark_design(
     return True
 
 
+# 북플래닛 우주인 마스코트 생성
+@st.cache_data(show_spinner=False)
+def astronaut_image():
+    image = Image.new(
+        "RGBA",
+        (240, 280),
+        (0, 0, 0, 0),
+    )
+
+    d = ImageDraw.Draw(image)
+
+    outline = "#827B9E"
+    suit = "#FFFDF7"
+    accent = "#A69CD3"
+    face = "#FFE3D0"
+    hair = "#69505A"
+
+    # 바닥 그림자
+    d.ellipse(
+        (48, 250, 194, 269),
+        fill="#DDD5E9",
+    )
+
+    # 우주복 배낭
+    d.rounded_rectangle(
+        (57, 119, 183, 216),
+        radius=24,
+        fill="#D2CBEA",
+        outline=outline,
+        width=4,
+    )
+
+    # 양쪽 팔
+    d.rounded_rectangle(
+        (39, 135, 84, 204),
+        radius=21,
+        fill=suit,
+        outline=outline,
+        width=4,
+    )
+
+    d.rounded_rectangle(
+        (156, 135, 201, 204),
+        radius=21,
+        fill=suit,
+        outline=outline,
+        width=4,
+    )
+
+    # 양쪽 장갑
+    d.ellipse(
+        (38, 182, 79, 219),
+        fill=accent,
+        outline=outline,
+        width=3,
+    )
+
+    d.ellipse(
+        (161, 182, 202, 219),
+        fill=accent,
+        outline=outline,
+        width=3,
+    )
+
+    # 우주복 다리
+    d.rounded_rectangle(
+        (80, 204, 116, 254),
+        radius=13,
+        fill=suit,
+        outline=outline,
+        width=4,
+    )
+
+    d.rounded_rectangle(
+        (124, 204, 160, 254),
+        radius=13,
+        fill=suit,
+        outline=outline,
+        width=4,
+    )
+
+    # 우주복 신발
+    d.rounded_rectangle(
+        (68, 237, 118, 260),
+        radius=11,
+        fill=accent,
+        outline=outline,
+        width=3,
+    )
+
+    d.rounded_rectangle(
+        (122, 237, 172, 260),
+        radius=11,
+        fill=accent,
+        outline=outline,
+        width=3,
+    )
+
+    # 몸통
+    d.rounded_rectangle(
+        (69, 126, 171, 227),
+        radius=28,
+        fill=suit,
+        outline=outline,
+        width=4,
+    )
+
+    # 허리 장식
+    d.rounded_rectangle(
+        (76, 201, 164, 212),
+        radius=5,
+        fill="#D6CFF0",
+    )
+
+    # 헬멧 양옆 장치
+    d.rounded_rectangle(
+        (27, 60, 58, 110),
+        radius=14,
+        fill="#A69CD3",
+        outline=outline,
+        width=4,
+    )
+
+    d.rounded_rectangle(
+        (182, 60, 213, 110),
+        radius=14,
+        fill="#A69CD3",
+        outline=outline,
+        width=4,
+    )
+
+    # 둥근 우주 헬멧
+    d.ellipse(
+        (35, 7, 205, 174),
+        fill="#FFFFFF",
+        outline=outline,
+        width=5,
+    )
+
+    # 바이저
+    d.ellipse(
+        (51, 22, 189, 155),
+        fill="#D7EEF8",
+        outline="#9BB7CD",
+        width=4,
+    )
+
+    # 머리카락
+    d.ellipse(
+        (68, 37, 172, 143),
+        fill=hair,
+    )
+
+    # 얼굴
+    d.ellipse(
+        (77, 61, 164, 140),
+        fill=face,
+    )
+
+    # 앞머리
+    d.polygon(
+        [
+            (75, 75),
+            (82, 51),
+            (105, 45),
+            (135, 47),
+            (161, 65),
+            (157, 83),
+            (138, 66),
+            (124, 82),
+            (108, 64),
+            (94, 79),
+        ],
+        fill=hair,
+    )
+
+    # 눈
+    d.ellipse(
+        (94, 91, 107, 107),
+        fill="#51424D",
+    )
+
+    d.ellipse(
+        (135, 91, 148, 107),
+        fill="#51424D",
+    )
+
+    d.ellipse(
+        (97, 93, 101, 97),
+        fill="white",
+    )
+
+    d.ellipse(
+        (138, 93, 142, 97),
+        fill="white",
+    )
+
+    # 볼
+    d.ellipse(
+        (84, 109, 102, 119),
+        fill="#F3B1B4",
+    )
+
+    d.ellipse(
+        (140, 109, 158, 119),
+        fill="#F3B1B4",
+    )
+
+    # 미소
+    d.arc(
+        (111, 104, 132, 123),
+        start=15,
+        end=165,
+        fill="#72545D",
+        width=3,
+    )
+
+    # 헬멧 반사광
+    d.arc(
+        (57, 28, 181, 150),
+        start=200,
+        end=260,
+        fill="#FFFFFF",
+        width=7,
+    )
+
+    d.ellipse(
+        (157, 41, 171, 55),
+        fill="#FFFFFF",
+    )
+
+    # 헬멧 목 부분
+    d.rounded_rectangle(
+        (82, 154, 158, 170),
+        radius=7,
+        fill="#BEB5DE",
+        outline=outline,
+        width=3,
+    )
+
+    # 가슴의 작은 행성 배지
+    d.ellipse(
+        (100, 176, 140, 200),
+        fill="#E8E0F5",
+        outline=outline,
+        width=2,
+    )
+
+    d.ellipse(
+        (111, 180, 130, 196),
+        fill="#E7B96B",
+    )
+
+    d.arc(
+        (104, 184, 137, 195),
+        start=0,
+        end=360,
+        fill="#9C87BD",
+        width=3,
+    )
+
+    # 헬멧 위 별 장식
+    points = []
+
+    for i in range(10):
+        angle = math.radians(i * 36 - 90)
+        radius = 13 if i % 2 == 0 else 6
+
+        points.append((
+            175 + radius * math.cos(angle),
+            22 + radius * math.sin(angle),
+        ))
+
+    d.polygon(
+        points,
+        fill="#F6D788",
+        outline="#C4A15C",
+    )
+
+    return image
+
+
 # 활동별 일러스트 생성
 @st.cache_data(show_spinner=False)
 def activity_image(index, character_here, zone_selected):
     w, h = 440, 320
 
     backgrounds = [
-        "#FFF1E4",
-        "#E4F2EB",
-        "#F1E9F8",
+        "#FFF4EA",
+        "#ECF8F2",
+        "#F4EEFB",
+    ]
+
+    accents = [
+        "#B8845E",
+        "#4F9A7F",
+        "#8A72B5",
+    ]
+
+    panels = [
+        "#FCEFE3",
+        "#E6F5EE",
+        "#EEE6FA",
+    ]
+
+    shadows = [
+        "#EEDDD0",
+        "#D4E8DE",
+        "#E2D8F0",
     ]
 
     base = Image.new(
@@ -529,18 +826,13 @@ def activity_image(index, character_here, zone_selected):
 
     d = ImageDraw.Draw(base)
 
-    # 별 모양 생성
-    def star(cx, cy, radius, color):
+    # 별 모양
+    def draw_star(cx, cy, radius, color):
         points = []
 
         for n in range(10):
             angle = math.radians(n * 36 - 90)
-
-            r = (
-                radius
-                if n % 2 == 0
-                else radius * 0.45
-            )
+            r = radius if n % 2 == 0 else radius * 0.45
 
             points.append((
                 cx + r * math.cos(angle),
@@ -549,165 +841,197 @@ def activity_image(index, character_here, zone_selected):
 
         d.polygon(points, fill=color)
 
+    # 배경의 작은 별 장식
+    for cx, cy, size in [
+        (39, 46, 7),
+        (391, 87, 6),
+        (46, 251, 5),
+        (379, 166, 4),
+    ]:
+        draw_star(
+            cx,
+            cy,
+            size,
+            shadows[index],
+        )
+
+    # 부드러운 그림자가 있는 카드
+    d.rounded_rectangle(
+        (63, 37, 381, 275),
+        radius=28,
+        fill=shadows[index],
+    )
+
+    d.rounded_rectangle(
+        (57, 29, 375, 267),
+        radius=28,
+        fill=panels[index],
+        outline=accents[index],
+        width=3,
+    )
+
     # 한줄평: 별점과 말풍선
     if index == 0:
+
         d.rounded_rectangle(
-            (111, 43, 335, 290),
-            radius=21,
-            fill="#E8C9AE",
+            (103, 62, 331, 239),
+            radius=22,
+            fill="#E9D5C6",
         )
 
         d.rounded_rectangle(
-            (103, 34, 327, 280),
-            radius=21,
-            fill="#C4936E",
+            (97, 55, 325, 232),
+            radius=22,
+            fill="#FFFDF9",
+            outline="#D3B49A",
+            width=3,
         )
 
-        d.rounded_rectangle(
-            (115, 46, 315, 268),
-            radius=12,
-            fill="#FFFCF7",
-        )
-
-        # 별점
+        # 별점 다섯 개
         for n in range(5):
-            star(
-                139 + n * 37,
-                91,
-                15,
-                "#E6AE40" if n < 4 else "#E4DBD2",
+            draw_star(
+                140 + n * 35,
+                93,
+                14,
+                "#E4B547" if n < 4 else "#E4DED7",
             )
 
-        # 감상 말풍선
+        # 말풍선
         d.rounded_rectangle(
-            (137, 128, 294, 209),
-            radius=15,
-            fill="#F4DFC9",
-            outline="#C18D65",
+            (133, 123, 287, 184),
+            radius=16,
+            fill="#F8E7D9",
+            outline="#B8845E",
             width=3,
         )
 
         d.polygon(
             [
-                (154, 206),
-                (154, 231),
-                (180, 207),
+                (155, 180),
+                (155, 203),
+                (180, 181),
             ],
-            fill="#F4DFC9",
+            fill="#F8E7D9",
         )
 
         d.line(
-            (154, 207, 154, 231, 180, 207),
-            fill="#C18D65",
+            (155, 182, 155, 203, 180, 182),
+            fill="#B8845E",
             width=3,
         )
 
         for y, end in [
-            (151, 277),
-            (173, 260),
-            (192, 240),
+            (141, 270),
+            (156, 258),
+            (171, 244),
         ]:
             d.rounded_rectangle(
-                (151, y, end, y + 5),
+                (151, y, end, y + 4),
                 radius=2,
-                fill="#B48E72",
+                fill="#B18A72",
             )
 
         d.rounded_rectangle(
-            (147, 245, 282, 250),
+            (132, 214, 287, 218),
             radius=2,
-            fill="#DAC9B7",
+            fill="#E0D5CC",
         )
 
     # 독후감: 노트와 연필
     elif index == 1:
+
         d.rounded_rectangle(
-            (122, 34, 325, 290),
-            radius=13,
-            fill="#B6D5C6",
+            (119, 55, 295, 235),
+            radius=18,
+            fill="#C0DED1",
         )
 
         d.rounded_rectangle(
-            (112, 25, 315, 281),
-            radius=13,
-            fill="#659788",
+            (111, 47, 287, 227),
+            radius=18,
+            fill="#FFFFFF",
+            outline="#7FB19E",
+            width=4,
         )
 
+        # 노트의 왼쪽 바인더
         d.rounded_rectangle(
-            (132, 35, 305, 270),
-            radius=7,
-            fill="#FCFFF9",
+            (111, 47, 141, 227),
+            radius=15,
+            fill="#D8EFE6",
+            outline="#7FB19E",
+            width=3,
         )
 
-        # 노트의 링
-        for y in range(59, 250, 38):
+        for cy in [74, 103, 132, 161, 190]:
             d.ellipse(
-                (111, y - 7, 125, y + 7),
-                fill="#395F55",
+                (123, cy - 6, 135, cy + 6),
+                fill="#76A693",
             )
 
             d.rounded_rectangle(
-                (103, y - 4, 136, y + 4),
+                (103, cy - 3, 133, cy + 3),
                 radius=3,
-                fill="#B4C8BD",
+                fill="#A0C2B4",
             )
 
-        # 제목과 본문
+        # 제목선
         d.rounded_rectangle(
-            (154, 64, 259, 74),
+            (157, 75, 247, 84),
             radius=4,
-            fill="#659F88",
+            fill="#67A58C",
         )
 
-        for y in [
-            98, 117, 136, 155,
-            180, 199, 218, 237,
-        ]:
+        # 본문선
+        for y in [105, 123, 141, 166, 184, 202]:
             d.rounded_rectangle(
-                (154, y, 283, y + 4),
+                (157, y, 265, y + 4),
                 radius=2,
-                fill="#C4D8CB",
+                fill="#C8DBD3",
             )
 
-        # 연필 이미지
+        # 연필
         pencil = Image.new(
             "RGBA",
-            (32, 182),
+            (34, 184),
             (0, 0, 0, 0),
         )
 
         p = ImageDraw.Draw(pencil)
 
         p.rounded_rectangle(
-            (4, 0, 27, 149),
-            radius=5,
-            fill="#D9AB62",
-        )
-
-        p.rectangle(
-            (4, 20, 27, 27),
-            fill="#B8B9B2",
+            (4, 0, 29, 150),
+            radius=6,
+            fill="#E3B55A",
+            outline="#B88635",
+            width=2,
         )
 
         p.rounded_rectangle(
-            (4, 0, 27, 20),
-            radius=5,
-            fill="#D9958C",
+            (4, 0, 29, 21),
+            radius=6,
+            fill="#E99397",
         )
 
         p.rectangle(
-            (10, 29, 15, 148),
-            fill="#F1CF89",
+            (4, 21, 29, 28),
+            fill="#C9C9C9",
+        )
+
+        p.line(
+            (12, 34, 12, 145),
+            fill="#F1D28A",
+            width=3,
         )
 
         p.polygon(
-            [(4, 149), (27, 149), (15, 179)],
-            fill="#D9BD97",
+            [(4, 150), (29, 150), (16, 181)],
+            fill="#E6CA9D",
         )
 
         p.polygon(
-            [(11, 169), (19, 169), (15, 179)],
-            fill="#374D43",
+            [(11, 169), (21, 169), (16, 181)],
+            fill="#3E4D45",
         )
 
         pencil = pencil.rotate(
@@ -718,133 +1042,127 @@ def activity_image(index, character_here, zone_selected):
 
         base.alpha_composite(
             pencil,
-            (258, 92),
+            (235, 72),
         )
 
-    # 책갈피: 펼친 책과 장식 책갈피
+    # 책갈피: 펼친 책과 리본형 책갈피
     else:
+
+        # 책 표지 그림자
         d.rounded_rectangle(
-            (72, 77, 366, 277),
+            (86, 86, 345, 240),
+            radius=16,
+            fill="#D2C1E8",
+        )
+
+        # 책 표지
+        d.rounded_rectangle(
+            (78, 77, 337, 231),
+            radius=16,
+            fill="#A18AC4",
+        )
+
+        # 펼친 책
+        d.rounded_rectangle(
+            (89, 67, 326, 218),
             radius=15,
-            fill="#D4C1E6",
-        )
-
-        d.rounded_rectangle(
-            (64, 68, 358, 268),
-            radius=15,
-            fill="#8673AA",
-        )
-
-        d.rounded_rectangle(
-            (77, 58, 345, 252),
-            radius=12,
-            fill="#FDF9FF",
-        )
-
-        # 펼친 책의 가운데
-        d.line(
-            (211, 60, 211, 251),
-            fill="#D1C0E4",
-            width=5,
-        )
-
-        # 책의 문장
-        for y in range(88, 232, 23):
-            d.rounded_rectangle(
-                (91, y, 192, y + 4),
-                radius=2,
-                fill="#DCD0E9",
-            )
-
-            d.rounded_rectangle(
-                (232, y, 331, y + 4),
-                radius=2,
-                fill="#DCD0E9",
-            )
-
-        # 책갈피 모양
-        d.polygon(
-            [
-                (224, 27),
-                (303, 27),
-                (303, 255),
-                (264, 231),
-                (224, 255),
-            ],
-            fill="#B591D3",
-            outline="#9876B9",
+            fill="#FFFFFF",
+            outline="#BCA8D9",
             width=3,
         )
 
-        star(
-            264,
-            78,
-            22,
-            "#FFF3C8",
+        # 책 중앙 부분
+        d.line(
+            (207, 70, 207, 218),
+            fill="#D7CDED",
+            width=4,
         )
 
+        # 책의 문장
+        for y in [93, 111, 129, 147, 165, 183]:
+            d.rounded_rectangle(
+                (104, y, 190, y + 4),
+                radius=2,
+                fill="#D7D2E5",
+            )
+
+            d.rounded_rectangle(
+                (224, y, 312, y + 4),
+                radius=2,
+                fill="#D7D2E5",
+            )
+
+        # 책갈피 리본
+        d.polygon(
+            [
+                (242, 40),
+                (301, 40),
+                (301, 213),
+                (271, 194),
+                (242, 213),
+            ],
+            fill="#A688CC",
+            outline="#7F68A8",
+            width=3,
+        )
+
+        draw_star(
+            271,
+            77,
+            18,
+            "#F6DA83",
+        )
+
+        # 책갈피 문장 장식
         for y, end in [
-            (126, 288),
-            (143, 288),
-            (160, 282),
+            (116, 290),
+            (130, 290),
+            (144, 283),
         ]:
             d.rounded_rectangle(
-                (239, y, end, y + 5),
+                (253, y, end, y + 4),
                 radius=2,
                 fill="#F9F1FF",
             )
 
-    # 활동 선택 시 캐릭터 등장
+    # 활동 선택 시 우주인 등장
     if character_here:
-        if CHARACTER_PATH.exists():
-            with Image.open(CHARACTER_PATH) as raw:
-                character = raw.convert("RGBA")
 
-                character.thumbnail(
-                    (100, 110),
-                    Image.Resampling.LANCZOS,
-                )
+        mascot = astronaut_image().copy()
 
-                base.alpha_composite(
-                    character,
-                    (
-                        w - character.width - 13,
-                        h - character.height - 12,
-                    ),
-                )
+        mascot.thumbnail(
+            (105, 125),
+            Image.Resampling.LANCZOS,
+        )
 
-        else:
-            d.ellipse(
-                (357, 238, 422, 303),
-                fill="#FFD8C2",
-            )
+        base.alpha_composite(
+            mascot,
+            (
+                w - mascot.width - 14,
+                h - mascot.height - 12,
+            ),
+        )
 
-            d.ellipse(
-                (374, 261, 380, 268),
-                fill="#403134",
-            )
-
-            d.ellipse(
-                (399, 261, 405, 268),
-                fill="#403134",
-            )
+        # 우주인 주변의 작은 별
+        draw_star(350, 178, 7, "#E9BF6A")
+        draw_star(417, 183, 5, "#D7B9EA")
 
     # 선택된 활동 강조
     if zone_selected:
         d.rounded_rectangle(
             (5, 5, w - 5, h - 5),
-            radius=20,
+            radius=24,
             outline="#16845D",
-            width=7,
+            width=6,
         )
 
         d.ellipse(
-            (380, 13, 427, 60),
+            (383, 13, 426, 56),
             fill="#16845D",
         )
 
         d.line(
-            (390, 36, 400, 46, 417, 25),
+            (393, 35, 403, 44, 418, 25),
             fill="white",
             width=5,
             joint="curve",
@@ -865,9 +1183,7 @@ def ko_font(size):
 
     for path in candidates:
         if Path(path).exists():
-            return ImageFont.truetype(
-                str(path), size
-            )
+            return ImageFont.truetype(str(path), size)
 
     raise RuntimeError(
         "책갈피에 사용할 한글 글꼴이 없습니다."
@@ -926,7 +1242,8 @@ def draw_motif(draw, motif, cx, cy, color, scale=1.0):
 
         draw.arc(
             (cx-r*0.15, cy-r, cx+r*1.3, cy+r),
-            75, 285,
+            75,
+            285,
             fill=color,
             width=4,
         )
@@ -1697,7 +2014,6 @@ with st.sidebar:
         # 회원가입
         with signup_tab:
 
-            # 회원가입 전 필수 조건과 사용 가능 문자 안내
             st.info(
                 "**회원가입 안내**\n\n"
                 "- 아이디 길이: 3~20자\n"
@@ -1818,7 +2134,6 @@ with st.expander(
             })
 
     # 이전 활동 도서 목록 및 재선택 버튼 제거
-    # 도서 검색, 인기 도서 추천, 직접 입력을 통해 활동 도서 선택
 
 
 # 활동 종류 선택
@@ -1847,7 +2162,7 @@ for i, col in enumerate(activity_cols):
                     use_container_width=True,
                 )
 
-            # 활동 이름 및 기능 안내
+            # 활동 이름 및 설명
             st.markdown(
                 f"""
                 <div style="
